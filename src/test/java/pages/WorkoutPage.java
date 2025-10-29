@@ -1,11 +1,14 @@
 package pages;
 
+import dto.BikeWorkout;
+import dto.CrossTrainingWorkout;
+import dto.RunWorkout;
+import dto.StrengthWorkout;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import wrappers.*;
-import java.time.Duration;
 
 public class WorkoutPage extends BasePage {
 
@@ -13,80 +16,128 @@ public class WorkoutPage extends BasePage {
         super(driver);
     }
 
-    public final String WORKOUT_ADD = "//a[contains(@class,'typeselector') and normalize-space(.)='%s']";
+    private final String WORKOUT_ADD = "//a[contains(@class,'typeselector') and normalize-space(.)='%s']";
     private final By SAVE_BUTTON = By.xpath("//input[@type='submit' and @value='Add Workout']");
+    private final By RACE_FORM = By.id("IsRaceForm");
+    private final By OVERALL_PLACE = By.id("OverallPlace");
+    private final By WORKOUT_DETAILS_HEADER = By.xpath("//h4[normalize-space()='Workout Details']");
 
-    public void open() {
+    public WorkoutPage open() {
         driver.get("https://log.finalsurge.com/WorkoutAdd.cshtml");
+        return this;
     }
 
-    public void clickAddWorkout(String type) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    @Step("Select workout type: {type}")
+    public WorkoutPage clickAddWorkout(String type) {
         By workoutType = By.xpath(String.format(WORKOUT_ADD, type));
         wait.until(ExpectedConditions.elementToBeClickable(workoutType)).click();
+        return this;
     }
 
-    public void createRunWorkout(
-            String type,
-            String date,
-            String time,
-            String name,
-            String description,
-            String distance,
-            String unit,
-            String duration,
-            boolean checked,
-            String place,
-            String age,
-            String mood,
-            String effort,
-            String minRate,
-            String avgRate,
-            String maxRate,
-            String calories) {
+    @Step("Save workout and wait for Details page")
+    private WorkoutDetailsPage clickSaveAndWaitDetails() {
+        driver.findElement(SAVE_BUTTON).click();
+        wait.until(ExpectedConditions.urlContains("WorkoutDetails"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(WORKOUT_DETAILS_HEADER));
+        return new WorkoutDetailsPage(driver);
+    }
 
-        clickAddWorkout(type);
-        new DatePicker(driver, "Date").setDate(date);
-        new TimePicker(driver, "Time of Day").setTime(time);
-        new Input(driver, "Workout Name").write(name); //название тренировки
-        new TextArea(driver, "Workout Description").write(description); //описание тренировки
-        new Input(driver, "Distance").write(distance); //дистанция число
-        new Dropdown(driver, "Distance").select(unit); //дистанция тип
-        new Input(driver, "Duration").write(duration); //продолжительность тренировки
-        new Checkbox(driver, "Mark as Race").set(checked);
-        if (checked) {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-            wait.until(ExpectedConditions.attributeContains(By.id("IsRaceForm"), "class", "in"));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("OverallPlace")));
+    @Step("Create run workout")
+    public WorkoutDetailsPage createRunWorkout(RunWorkout workout) {
+        clickAddWorkout("Run");
+        new DatePicker(driver, "Date").setDate(workout.getDate());
+        new TimePicker(driver, "Time of Day").setTime(workout.getTime());
+        new Input(driver, "Workout Name").write(workout.getName()); //название тренировки
+        new TextArea(driver, "Workout Description").write(workout.getDescription()); //описание тренировки
+        new Input(driver, "Distance").write(workout.getDistance()); //дистанция число
+        new Dropdown(driver, "Distance").select(workout.getUnit()); //дистанция тип
+        new Input(driver, "Duration").write(workout.getDuration()); //продолжительность тренировки
+        new Checkbox(driver, "Mark as Race").set(workout.isChecked());
+        if (workout.isChecked()) {
+            wait.until(ExpectedConditions.attributeContains(RACE_FORM, "class", "in"));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(OVERALL_PLACE));
+            new Input(driver, "Overall Place").write(workout.getPlace());
+            new Input(driver, "Age Group Place").write(workout.getAge());
         }
-        new Input(driver, "Overall Place").write(place);
-        new Input(driver, "Age Group Place").write(age);
-        new RadioButton(driver, "How I Felt").select(mood);
-        new Dropdown(driver, "Perceived Effort").select(effort); //тяжесть тренировки
-        new Input(driver, "Min HR").write(minRate); //пульс
-        new Input(driver, "Avg HR").write(avgRate);
-        new Input(driver, "Max HR").write(maxRate);
-        new Input(driver, "Calories Burned").write(calories);
-        driver.findElement(SAVE_BUTTON).click();
+        new RadioButton(driver, "How I Felt").select(workout.getMood());
+        new Dropdown(driver, "Perceived Effort").select(workout.getEffort()); //тяжесть тренировки
+        new Input(driver, "Min HR").write(workout.getMinRate()); //пульс
+        new Input(driver, "Avg HR").write(workout.getAvgRate());
+        new Input(driver, "Max HR").write(workout.getMaxRate());
+        new Input(driver, "Calories Burned").write(workout.getCalories());
+        return clickSaveAndWaitDetails();
     }
 
-    public void createStrengthWorkout(
-            String date,
-            String time,
-            String name,
-            String description,
-            String duration,
-            String mood,
-            String effort) {
-
+    @Step("Create strength workout")
+    public WorkoutDetailsPage createStrengthWorkout(StrengthWorkout workout) {
         clickAddWorkout("Strength Training");
-        new DatePicker(driver, "Date").setDate(date);
-        new TimePicker(driver, "Time of Day").setTime(time);
-        new Input(driver, "Workout Name").write(name);
-        new TextArea(driver, "Workout Description").write(description);
-        new Input(driver, "Duration").write(duration);
-        new RadioButton(driver, "How I Felt").select(mood);
-        new Dropdown(driver, "Perceived Effort").select(effort);
-        driver.findElement(SAVE_BUTTON).click();
+        new DatePicker(driver, "Date").setDate(workout.getDate());
+        new TimePicker(driver, "Time of Day").setTime(workout.getTime());
+        new Input(driver, "Workout Name").write(workout.getName());
+        new TextArea(driver, "Workout Description").write(workout.getDescription());
+        new Input(driver, "Duration").write(workout.getDuration());
+        new RadioButton(driver, "How I Felt").select(workout.getMood());
+        new Dropdown(driver, "Perceived Effort").select(workout.getEffort());
+        return clickSaveAndWaitDetails();
+    }
+
+    @Step("Create cross workout")
+    public WorkoutDetailsPage createCrossTrainingWorkout(CrossTrainingWorkout workout) {
+        clickAddWorkout("Cross Training");
+        new DatePicker(driver, "Date").setDate(workout.getDate());
+        new TimePicker(driver, "Time of Day").setTime(workout.getTime());
+        new Input(driver, "Workout Name").write(workout.getName()); //название тренировки
+        new TextArea(driver, "Workout Description").write(workout.getDescription()); //описание тренировки
+        new Input(driver, "Distance").write(workout.getDistance()); //дистанция число
+        new Dropdown(driver, "Distance").select(workout.getUnit()); //дистанция тип
+        new Input(driver, "Duration").write(workout.getDuration()); //продолжительность тренировки
+        new Checkbox(driver, "Mark as Race").set(workout.isChecked());
+        if (workout.isChecked()) {
+            wait.until(ExpectedConditions.attributeContains(RACE_FORM, "class", "in"));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(OVERALL_PLACE));
+            new Input(driver, "Overall Place").write(workout.getPlace());
+            new Input(driver, "Age Group Place").write(workout.getAge());
+        }
+        new RadioButton(driver, "How I Felt").select(workout.getMood());
+        new Dropdown(driver, "Perceived Effort").select(workout.getEffort()); //тяжесть тренировки
+        new Input(driver, "Min HR").write(workout.getMinRate()); //пульс
+        new Input(driver, "Avg HR").write(workout.getAvgRate());
+        new Input(driver, "Max HR").write(workout.getMaxRate());
+        new Input(driver, "Calories Burned").write(workout.getCalories());
+        return clickSaveAndWaitDetails();
+    }
+
+    @Step("Create bike workout")
+    public WorkoutDetailsPage createBikeWorkout(BikeWorkout workout) {
+        clickAddWorkout("Bike");
+        new DatePicker(driver, "Date").setDate(workout.getDate());
+        new TimePicker(driver, "Time of Day").setTime(workout.getTime());
+        new Input(driver, "Workout Name").write(workout.getName()); //название тренировки
+        new TextArea(driver, "Workout Description").write(workout.getDescription()); //описание тренировки
+        new Input(driver, "Distance").write(workout.getDistance()); //дистанция число
+        new Dropdown(driver, "Distance").select(workout.getUnit()); //дистанция тип
+        new Input(driver, "Duration").write(workout.getDuration()); //продолжительность тренировки
+        new Input(driver, "Elevation Gain").write(workout.getGain()); //набор высоты
+        new Dropdown(driver, "Elevation Gain").select(workout.getGainUnit());
+        new Input(driver, "Elevation Loss").write(workout.getLoss()); //потеря высоты
+        new Dropdown(driver, "Elevation Loss").select(workout.getLossUnit());
+        new Checkbox(driver, "Mark as Race").set(workout.isChecked());
+        if (workout.isChecked()) {
+            wait.until(ExpectedConditions.attributeContains(RACE_FORM, "class", "in"));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(OVERALL_PLACE));
+            new Input(driver, "Overall Place").write(workout.getPlace());
+            new Input(driver, "Age Group Place").write(workout.getAge());
+        }
+        new RadioButton(driver, "How I Felt").select(workout.getMood());
+        new Dropdown(driver, "Perceived Effort").select(workout.getEffort());//тяжесть тренировки
+        new Input(driver, "Avg Power").write(workout.getAvgPower());
+        new Input(driver, "Max Power").write(workout.getMaxPower());
+        new Input(driver, "Avg Cadence").write(workout.getAvgCadence()); //средняя частота вращения педалей
+        new Input(driver, "Max Cadence").write(workout.getMaxCadence());
+        new Input(driver, "Min HR").write(workout.getMinRate()); //пульс
+        new Input(driver, "Avg HR").write(workout.getAvgRate());
+        new Input(driver, "Max HR").write(workout.getMaxRate());
+        new Input(driver, "Calories Burned").write(workout.getCalories());
+        return clickSaveAndWaitDetails();
     }
 }

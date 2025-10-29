@@ -6,8 +6,10 @@ import java.time.Duration;
 
 public class BasePage {
 
-    WebDriver driver;
-    WebDriverWait wait;
+    protected WebDriver driver;
+    protected WebDriverWait wait;
+
+    public final String BASE_URL = "https://log.finalsurge.com/login.cshtml";
 
     public BasePage(WebDriver driver) {
         this.driver = driver;

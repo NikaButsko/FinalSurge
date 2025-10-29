@@ -9,6 +9,9 @@ import org.testng.annotations.*;
 import pages.CalendarPage;
 import pages.LoginPage;
 import pages.WorkoutPage;
+import steps.LoginStep;
+import steps.RunWorkoutStep;
+import steps.StrengthWorkoutStep;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -19,6 +22,9 @@ public class BaseTest {
     protected CalendarPage calendarPage;
     protected LoginPage loginPage;
     protected WorkoutPage workoutPage;
+    protected StrengthWorkoutStep strengthWorkoutStep;
+    protected LoginStep loginStep;
+    protected RunWorkoutStep runWorkoutStep;
 
     @Parameters({"browser"})
     @BeforeMethod (alwaysRun = true)
@@ -51,6 +57,9 @@ public class BaseTest {
         calendarPage = new CalendarPage(driver);
         loginPage = new LoginPage(driver);
         workoutPage = new WorkoutPage(driver);
+        strengthWorkoutStep = new StrengthWorkoutStep(driver);
+        loginStep = new LoginStep(driver);
+        runWorkoutStep = new RunWorkoutStep(driver);
     }
 
     @AfterMethod (alwaysRun = true)
