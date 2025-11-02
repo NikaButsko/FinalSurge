@@ -1,17 +1,19 @@
 package wrappers;
 
+import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 
+@Log4j2
 public class Dropdown {
 
-    WebDriver driver;
-    String label;
+    private final WebDriver driver;
+    private final String label;
     WebDriverWait wait;
 
-    private final String BASE_SELECT =
+    private static final String BASE_SELECT =
             "//label[normalize-space(text())='%s']/following-sibling::select | " +
                     "//select[@id=//label[normalize-space(text())='%s']/@for]";
 
@@ -22,6 +24,7 @@ public class Dropdown {
     }
 
     public void select(String option) {
+        log.info("Selecting {} inside {}", option, label);
         By locator = By.xpath(String.format(BASE_SELECT, label, label));
         var selects = driver.findElements(locator);
         for (WebElement el : selects) {

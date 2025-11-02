@@ -1,15 +1,17 @@
 package pages;
 
 import dto.BikeWorkout;
-import dto.CrossTrainingWorkout;
+import dto.CrossWorkout;
 import dto.RunWorkout;
 import dto.StrengthWorkout;
 import io.qameta.allure.Step;
+import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import wrappers.*;
 
+@Log4j2
 public class WorkoutPage extends BasePage {
 
     public WorkoutPage(WebDriver driver) {
@@ -23,12 +25,14 @@ public class WorkoutPage extends BasePage {
     private final By WORKOUT_DETAILS_HEADER = By.xpath("//h4[normalize-space()='Workout Details']");
 
     public WorkoutPage open() {
+        log.info("Opening Workout creation page");
         driver.get("https://log.finalsurge.com/WorkoutAdd.cshtml");
         return this;
     }
 
     @Step("Select workout type: {type}")
     public WorkoutPage clickAddWorkout(String type) {
+        log.info("Selecting workout type: {}", type);
         By workoutType = By.xpath(String.format(WORKOUT_ADD, type));
         wait.until(ExpectedConditions.elementToBeClickable(workoutType)).click();
         return this;
@@ -36,6 +40,7 @@ public class WorkoutPage extends BasePage {
 
     @Step("Save workout and wait for Details page")
     private WorkoutDetailsPage clickSaveAndWaitDetails() {
+        log.info("Saving workout and waiting for details page...");
         driver.findElement(SAVE_BUTTON).click();
         wait.until(ExpectedConditions.urlContains("WorkoutDetails"));
         wait.until(ExpectedConditions.visibilityOfElementLocated(WORKOUT_DETAILS_HEADER));
@@ -82,7 +87,7 @@ public class WorkoutPage extends BasePage {
     }
 
     @Step("Create cross workout")
-    public WorkoutDetailsPage createCrossTrainingWorkout(CrossTrainingWorkout workout) {
+    public WorkoutDetailsPage createCrossWorkout(CrossWorkout workout) {
         clickAddWorkout("Cross Training");
         new DatePicker(driver, "Date").setDate(workout.getDate());
         new TimePicker(driver, "Time of Day").setTime(workout.getTime());

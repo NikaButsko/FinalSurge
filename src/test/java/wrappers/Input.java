@@ -1,13 +1,15 @@
 package wrappers;
 
+import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.*;
 
+@Log4j2
 public class Input {
 
-    WebDriver driver;
-    String label;
+    private final WebDriver driver;
+    private final String label;
 
-    private final String BASE_INPUT =
+    private static final String BASE_INPUT =
             "//label[normalize-space(text())='%s']/following-sibling::input | " +
                     "//input[@id=//label[normalize-space(text())='%s']/@for]";
 
@@ -17,6 +19,7 @@ public class Input {
     }
 
     public void write(String text) {
+        log.info("Writing {} into {}", text, label);
         if (text == null || text.isBlank()) return;
         var elements = driver.findElements(By.xpath(String.format(BASE_INPUT, label, label)));
         for (WebElement el : elements) {

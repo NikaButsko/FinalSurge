@@ -1,11 +1,14 @@
 package steps;
 
 import dto.RunWorkout;
+import io.qameta.allure.Step;
+import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebDriver;
-import org.testng.Assert;
 import pages.CalendarPage;
+import pages.WorkoutDetailsPage;
 import pages.WorkoutPage;
 
+@Log4j2
 public class RunWorkoutStep {
 
     CalendarPage calendarPage;
@@ -16,19 +19,14 @@ public class RunWorkoutStep {
         workoutPage = new WorkoutPage(driver);
     }
 
-    public RunWorkoutStep createRunWorkout(RunWorkout workout) {
-        workoutPage.open()
-                .createRunWorkout(workout)   // переход на WorkoutDetailsPage
+    @Step("Creating Run workout: {workout.name}")
+    public WorkoutDetailsPage createRunWorkout(RunWorkout workout) {
+        log.info("[STEP] Create Run workout {}", workout.getName());
+        calendarPage.waitUntilLoaded();
+        log.info("[STEP] Submitting Run workout {}", workout.getName());
+        return workoutPage
+                .open()
+                .createRunWorkout(workout)
                 .isPageOpened();
-        return this;
-    }
-
-    public RunWorkoutStep verifyWorkoutDisplayed(String workoutName) {
-        calendarPage.open();
-        Assert.assertTrue(
-                calendarPage.isWorkoutDisplayed(workoutName),
-                "Тренировка " + workoutName + " не найдена в календаре!"
-        );
-        return this;
     }
 }

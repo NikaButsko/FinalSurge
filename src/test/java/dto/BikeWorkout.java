@@ -1,158 +1,61 @@
 package dto;
 
+import lombok.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Data
+@Builder
 public class BikeWorkout {
 
-    String type;
-    String date;
-    String time;
-    String name;
-    String description;
-    String distance;
-    String unit;
-    String duration;
-    String gain;
-    String gainUnit;
-    String loss;
-    String lossUnit;
-    boolean checked;
-    String place;
-    String age;
-    String mood;
-    String effort;
-    String avgPower;
-    String maxPower;
-    String avgCadence;
-    String maxCadence;
-    String minRate;
-    String avgRate;
-    String maxRate;
-    String calories;
-
-    public BikeWorkout(String type, String date, String time, String name, String description, String distance, String unit, String duration, String gain, String gainUnit, String loss, String lossUnit, boolean checked, String place, String age, String mood, String effort, String avgPower, String maxPower, String avgCadence, String maxCadence, String minRate, String avgRate, String maxRate, String calories) {
-        this.type = type;
-        this.date = date;
-        this.time = time;
-        this.name = name;
-        this.description = description;
-        this.distance = distance;
-        this.unit = unit;
-        this.duration = duration;
-        this.gain = gain;
-        this.gainUnit = gainUnit;
-        this.loss = loss;
-        this.lossUnit = lossUnit;
-        this.checked = checked;
-        this.place = place;
-        this.age = age;
-        this.mood = mood;
-        this.effort = effort;
-        this.avgPower = avgPower;
-        this.maxPower = maxPower;
-        this.avgCadence = avgCadence;
-        this.maxCadence = maxCadence;
-        this.minRate = minRate;
-        this.avgRate = avgRate;
-        this.maxRate = maxRate;
-        this.calories = calories;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public String getDate() {
-        return date;
-    }
-
-    public String getTime() {
-        return time;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getDistance() {
-        return distance;
-    }
-
-    public String getUnit() {
-        return unit;
-    }
-
-    public String getDuration() {
-        return duration;
-    }
-
-    public String getGain() {
-        return gain;
-    }
-
-    public String getGainUnit() {
-        return gainUnit;
-    }
-
-    public String getLoss() {
-        return loss;
-    }
-
-    public String getLossUnit() {
-        return lossUnit;
-    }
-
-    public boolean isChecked() {
-        return checked;
-    }
-
-    public String getPlace() {
-        return place;
-    }
-
-    public String getAge() {
-        return age;
-    }
-
-    public String getMood() {
-        return mood;
-    }
-
-    public String getEffort() {
-        return effort;
-    }
-
-    public String getAvgPower() {
-        return avgPower;
-    }
-
-    public String getMaxPower() {
-        return maxPower;
-    }
-
-    public String getAvgCadence() {
-        return avgCadence;
-    }
-
-    public String getMaxCadence() {
-        return maxCadence;
-    }
-
-    public String getMinRate() {
-        return minRate;
-    }
-
-    public String getAvgRate() {
-        return avgRate;
-    }
-
-    public String getMaxRate() {
-        return maxRate;
-    }
-
-    public String getCalories() {
-        return calories;
-    }
+    @Builder.Default
+    private String type = "Bike";
+    @Builder.Default
+    private String date = LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+    @Builder.Default
+    private String time = "00:00";
+    @Builder.Default
+    private String name = "Default Bike Workout Name";
+    @Builder.Default
+    private String description = "Default Bike Workout Description";
+    @Builder.Default
+    private String distance = "1";
+    @Builder.Default
+    private String unit = "mi";
+    @Builder.Default
+    private String duration = "05:00";
+    @Builder.Default
+    private String gain = "300";
+    @Builder.Default
+    private String gainUnit = "ft";
+    @Builder.Default
+    private String loss = "100";
+    @Builder.Default
+    private String lossUnit = "ft";
+    @Builder.Default
+    private boolean checked = false;
+    @Builder.Default
+    private String place = "";
+    @Builder.Default
+    private String age = "";
+    @Builder.Default
+    private String mood = "Normal";
+    @Builder.Default
+    private String effort = "5 (Moderate)";
+    @Builder.Default
+    private String avgPower = "50";
+    @Builder.Default
+    private String maxPower = "100";
+    @Builder.Default
+    private String avgCadence = "30";
+    @Builder.Default
+    private String maxCadence = "70";
+    @Builder.Default
+    private String minRate = "55";
+    @Builder.Default
+    private String avgRate = "67";
+    @Builder.Default
+    private String maxRate = "80";
+    @Builder.Default
+    private String calories = "200";
 }

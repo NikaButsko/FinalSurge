@@ -6,12 +6,12 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.testng.ITestContext;
 import org.testng.annotations.*;
+import org.testng.asserts.SoftAssert;
 import pages.CalendarPage;
 import pages.LoginPage;
+import pages.WorkoutDetailsPage;
 import pages.WorkoutPage;
-import steps.LoginStep;
-import steps.RunWorkoutStep;
-import steps.StrengthWorkoutStep;
+import steps.*;
 
 import java.time.Duration;
 import java.util.HashMap;
@@ -25,6 +25,8 @@ public class BaseTest {
     protected StrengthWorkoutStep strengthWorkoutStep;
     protected LoginStep loginStep;
     protected RunWorkoutStep runWorkoutStep;
+    protected CrossWorkoutStep crossWorkoutStep;
+    protected BikeWorkoutStep bikeWorkoutStep;
 
     @Parameters({"browser"})
     @BeforeMethod (alwaysRun = true)
@@ -44,22 +46,20 @@ public class BaseTest {
             options.addArguments("--disable-infobars");
 
             driver = new ChromeDriver(options);
-            driver.manage().window().maximize();
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-
         } else if (browser.equalsIgnoreCase("firefox")) {
             driver = new FirefoxDriver();
-            driver.manage().window().maximize();
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         }
 
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         context.setAttribute("driver", driver);
         calendarPage = new CalendarPage(driver);
         loginPage = new LoginPage(driver);
         workoutPage = new WorkoutPage(driver);
         strengthWorkoutStep = new StrengthWorkoutStep(driver);
-        loginStep = new LoginStep(driver);
         runWorkoutStep = new RunWorkoutStep(driver);
+        crossWorkoutStep = new CrossWorkoutStep(driver);
+        bikeWorkoutStep = new BikeWorkoutStep(driver);
     }
 
     @AfterMethod (alwaysRun = true)
@@ -67,5 +67,14 @@ public class BaseTest {
         if (driver != null) {
             driver.quit();
         }
+    }
+
+    protected void verifyWorkoutCreated(String workoutName, SoftAssert softAssert, WorkoutDetailsPage detailsPage) {
+        softAssert.assertTrue(detailsPage.getNameOfWorkout().contains(workoutName),
+                "Expected: " + workoutName + ", Actual: " + detailsPage.getNameOfWorkout());
+
+        calendarPage.open();
+        softAssert.assertTrue(calendarPage.isWorkoutDisplayed(workoutName),
+                "Workout " + workoutName + " not found in Calendar!");
     }
 }

@@ -1,56 +1,29 @@
 package dto;
 
-public class StrengthWorkout {
+import lombok.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
-    String type;
-    String date;
-    String time;
-    String name;
-    String description;
-    String duration;
-    String mood;
-    String effort;
+@Data
+@Builder
+public final class StrengthWorkout {
 
-    public StrengthWorkout(String type, String date, String time, String name, String description, String duration, String mood, String effort) {
-        this.type = type;
-        this.date = date;
-        this.time = time;
-        this.name = name;
-        this.description = description;
-        this.duration = duration;
-        this.mood = mood;
-        this.effort = effort;
-    }
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
-    public String getType() {
-        return type;
-    }
-
-    public String getDate() {
-        return date;
-    }
-
-    public String getTime() {
-        return time;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getDuration() {
-        return duration;
-    }
-
-    public String getMood() {
-        return mood;
-    }
-
-    public String getEffort() {
-        return effort;
-    }
+    @Builder.Default
+    private String type = "Strength Training";
+    @Builder.Default
+    private String date = LocalDate.now().format(DATE_FORMAT);
+    @Builder.Default
+    private String time = "00:00 AM";
+    @Builder.Default
+    private String name = "Default Strength Name";
+    @Builder.Default
+    private String description = "Default Strength Description";
+    @Builder.Default
+    private String duration = "";
+    @Builder.Default
+    private String mood = "Normal";
+    @Builder.Default
+    private String effort = "5 (Moderate)";
 }

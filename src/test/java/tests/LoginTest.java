@@ -10,7 +10,7 @@ public class LoginTest extends BaseTest {
     @Description("Login with positive value")
     public void checkLogIntoAccount() {
         loginPage.open()
-        .login("hikkymeow69@gmail.com", "!VeBu!2222");
+        .login("hikkymeow69@gmail.com", "Very45Secure666Pass!");
         Assert.assertTrue(calendarPage.isCalendarVisible(), "Календарь не отображен!");
     }
 }
